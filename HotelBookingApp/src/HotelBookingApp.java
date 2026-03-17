@@ -1,99 +1,64 @@
+import java.util.LinkedList;
+import java.util.Queue;
+
 /**
- * UseCase2RoomInitialization demonstrates the core principles of OOP:
- * Abstraction, Inheritance, and Polymorphism.
+ * UseCase5BookingRequestQueue demonstrates the use of a Queue to handle
+ * booking requests fairly using the FIFO (First-In, First-Out) principle.
  * * @author Your Name
- * @version 2.0
+ * @version 5.0
  */
 
-// --- Domain Models ---
-
+// --- Domain Model: Reservation ---
 /**
- * Abstract class representing a generic Room.
- * It cannot be instantiated on its own.
+ * Represents a guest's intent to book a room.
+ * This class encapsulates the data for a single booking request.
  */
-abstract class Room {
-    private String type;
-    private double price;
+class Reservation {
+    private String guestName;
+    private String roomType;
 
-    public Room(String type, double price) {
-        this.type = type;
-        this.price = price;
+    public Reservation(String guestName, String roomType) {
+        this.guestName = guestName;
+        this.roomType = roomType;
     }
 
-    public String getType() { return type; }
-    public double getPrice() { return price; }
-
-    // Abstract method to be implemented by specific room types
-    public abstract void displayRoomFeatures();
-}
-
-class SingleRoom extends Room {
-    public SingleRoom() {
-        super("Single Room", 100.0);
-    }
+    public String getGuestName() { return guestName; }
+    public String getRoomType() { return roomType; }
 
     @Override
-    public void displayRoomFeatures() {
-        System.out.println("Features: 1 Twin Bed, Free Wi-Fi, Desk.");
-    }
-}
-
-class DoubleRoom extends Room {
-    public DoubleRoom() {
-        super("Double Room", 150.0);
-    }
-
-    @Override
-    public void displayRoomFeatures() {
-        System.out.println("Features: 2 Queen Beds, Mini-fridge, Ocean View.");
-    }
-}
-
-class SuiteRoom extends Room {
-    public SuiteRoom() {
-        super("Suite Room", 300.0);
-    }
-
-    @Override
-    public void displayRoomFeatures() {
-        System.out.println("Features: King Bed, Living Area, Private Balcony, Kitchenette.");
+    public String toString() {
+        return "Request [Guest: " + guestName + ", Room: " + roomType + "]";
     }
 }
 
 // --- Main Application ---
-
 public class HotelBookingApp {
+
     public static void main(String[] args) {
-        System.out.println("Book My Stay App - Version 2.0");
-        System.out.println("-----------------------------------");
+        System.out.println("Book My Stay App v5.0 - Booking Request Queue");
+        System.out.println("----------------------------------------------");
 
-        // Initialize Room Objects (Polymorphism)
-        Room single = new SingleRoom();
-        Room doubleRoom = new DoubleRoom();
-        Room suite = new SuiteRoom();
+        // Step 1: Initialize the Queue
+        // We use LinkedList as the implementation for the Queue interface
+        Queue<Reservation> bookingQueue = new LinkedList<>();
 
-        // Static Availability (Simple variables as placeholders for a DB or Map)
-        int singleAvailability = 10;
-        int doubleAvailability = 5;
-        int suiteAvailability = 2;
+        // Step 2: Simulate incoming requests (Intake Phase)
+        System.out.println("[System] Receiving incoming booking requests...");
 
-        // Display Room Info
-        printRoomDetails(single, singleAvailability);
-        printRoomDetails(doubleRoom, doubleAvailability);
-        printRoomDetails(suite, suiteAvailability);
+        bookingQueue.add(new Reservation("Alice", "Suite Room"));
+        bookingQueue.add(new Reservation("Bob", "Single Room"));
+        bookingQueue.add(new Reservation("Charlie", "Double Room"));
+        bookingQueue.add(new Reservation("Diana", "Suite Room"));
 
-        System.out.println("-----------------------------------");
-    }
+        // Step 3: Display the Queue state
+        // Note: No inventory is reduced yet; we are just "lining up" the requests.
+        System.out.println("\n--- Current Booking Queue (Waiting for Processing) ---");
+        for (Reservation res : bookingQueue) {
+            System.out.println(res);
+        }
 
-    /**
-     * Helper method demonstrating Polymorphism:
-     * It accepts any object that 'is-a' Room.
-     */
-    public static void printRoomDetails(Room room, int count) {
-        System.out.println("Room Type: " + room.getType());
-        System.out.println("Price per Night: $" + room.getPrice());
-        room.displayRoomFeatures();
-        System.out.println("Rooms Available: " + count);
-        System.out.println();
+        System.out.println("\nTotal Pending Requests: " + bookingQueue.size());
+        System.out.println("----------------------------------------------");
+        System.out.println("Requests are ordered by arrival. Ready for allocation.");
     }
 }
