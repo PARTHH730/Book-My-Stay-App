@@ -1,86 +1,99 @@
-import java.util.HashMap;
-import java.util.Map;
-
 /**
- * UseCase3InventorySetup demonstrates centralized state management
- * using the HashMap data structure.
+ * UseCase2RoomInitialization demonstrates the core principles of OOP:
+ * Abstraction, Inheritance, and Polymorphism.
  * * @author Your Name
- * @version 3.0
+ * @version 2.0
  */
 
-// --- Room Domain (From Use Case 2) ---
+// --- Domain Models ---
+
+/**
+ * Abstract class representing a generic Room.
+ * It cannot be instantiated on its own.
+ */
 abstract class Room {
     private String type;
-    public Room(String type) { this.type = type; }
+    private double price;
+
+    public Room(String type, double price) {
+        this.type = type;
+        this.price = price;
+    }
+
     public String getType() { return type; }
+    public double getPrice() { return price; }
+
+    // Abstract method to be implemented by specific room types
+    public abstract void displayRoomFeatures();
 }
 
-class SingleRoom extends Room { public SingleRoom() { super("Single Room"); } }
-class DoubleRoom extends Room { public DoubleRoom() { super("Double Room"); } }
-class SuiteRoom extends Room { public SuiteRoom() { super("Suite Room"); } }
-
-// --- New Inventory Management Class ---
-class RoomInventory {
-    // The Single Source of Truth
-    private Map<String, Integer> inventory;
-
-    public RoomInventory() {
-        this.inventory = new HashMap<>();
+class SingleRoom extends Room {
+    public SingleRoom() {
+        super("Single Room", 100.0);
     }
 
-    /**
-     * Registers or updates the count for a specific room type.
-     */
-    public void updateInventory(String roomType, int count) {
-        inventory.put(roomType, count);
+    @Override
+    public void displayRoomFeatures() {
+        System.out.println("Features: 1 Twin Bed, Free Wi-Fi, Desk.");
+    }
+}
+
+class DoubleRoom extends Room {
+    public DoubleRoom() {
+        super("Double Room", 150.0);
     }
 
-    /**
-     * Retrieves the current count for a room type.
-     * Returns 0 if the room type is not found.
-     */
-    public int getAvailability(String roomType) {
-        return inventory.getOrDefault(roomType, 0);
+    @Override
+    public void displayRoomFeatures() {
+        System.out.println("Features: 2 Queen Beds, Mini-fridge, Ocean View.");
+    }
+}
+
+class SuiteRoom extends Room {
+    public SuiteRoom() {
+        super("Suite Room", 300.0);
     }
 
-    /**
-     * Prints the entire state of the inventory.
-     */
-    public void displayInventory() {
-        System.out.println("--- Current Hotel Inventory ---");
-        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
-            System.out.println(entry.getKey() + ": " + entry.getValue() + " available");
-        }
+    @Override
+    public void displayRoomFeatures() {
+        System.out.println("Features: King Bed, Living Area, Private Balcony, Kitchenette.");
     }
 }
 
 // --- Main Application ---
+
 public class HotelBookingApp {
-
     public static void main(String[] args) {
-        System.out.println("Book My Stay App v3.0 - Inventory Management");
-        System.out.println("--------------------------------------------");
+        System.out.println("Book My Stay App - Version 2.0");
+        System.out.println("-----------------------------------");
 
-        // Initialize the Centralized Inventory
-        RoomInventory hotelInventory = new RoomInventory();
+        // Initialize Room Objects (Polymorphism)
+        Room single = new SingleRoom();
+        Room doubleRoom = new DoubleRoom();
+        Room suite = new SuiteRoom();
 
-        // Register room types and their initial counts
-        hotelInventory.updateInventory("Single Room", 10);
-        hotelInventory.updateInventory("Double Room", 5);
-        hotelInventory.updateInventory("Suite Room", 2);
+        // Static Availability (Simple variables as placeholders for a DB or Map)
+        int singleAvailability = 10;
+        int doubleAvailability = 5;
+        int suiteAvailability = 2;
 
-        // Display initial state
-        hotelInventory.displayInventory();
+        // Display Room Info
+        printRoomDetails(single, singleAvailability);
+        printRoomDetails(doubleRoom, doubleAvailability);
+        printRoomDetails(suite, suiteAvailability);
 
-        // Demonstrate a controlled update (e.g., after a booking)
-        System.out.println("\n[System Update] One Single Room booked...");
-        int currentSingle = hotelInventory.getAvailability("Single Room");
-        hotelInventory.updateInventory("Single Room", currentSingle - 1);
+        System.out.println("-----------------------------------");
+    }
 
-        // Display final state
+    /**
+     * Helper method demonstrating Polymorphism:
+     * It accepts any object that 'is-a' Room.
+     */
+    public static void printRoomDetails(Room room, int count) {
+        System.out.println("Room Type: " + room.getType());
+        System.out.println("Price per Night: $" + room.getPrice());
+        room.displayRoomFeatures();
+        System.out.println("Rooms Available: " + count);
         System.out.println();
-        hotelInventory.displayInventory();
-
-        System.out.println("--------------------------------------------");
     }
 }
